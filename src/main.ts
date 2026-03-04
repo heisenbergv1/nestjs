@@ -50,7 +50,7 @@ async function bootstrap() {
 
   // Generate the Swagger document
 
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+  // app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
   const document = SwaggerModule.createDocument(app, options);
 

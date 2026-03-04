@@ -34,47 +34,97 @@ export class UsersController {
 
   @Get()
   async findOne(@Request() req: JwtAuthenticatedRequest) {
-    const user = await this.usersService.findOne(req.user.userId);
-    if (!user) {
-      throw new HttpException(`Error: No user found `, HttpStatus.NOT_FOUND);
+    try {
+      const user = await this.usersService.findOne(req.user.userId);
+      if (!user) {
+        throw new HttpException(`Error: No user found`, HttpStatus.NOT_FOUND);
+      }
+      return user;
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to retrieve user`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
-    return user;
   }
 
   @Patch()
-  update(
+  async update(
     @Request() req: JwtAuthenticatedRequest,
     @Body() updateUserDto: UpdateUserDto,
   ) {
-    if (!req.user.userId) {
-      throw new HttpException(`Error: No user found `, HttpStatus.NOT_FOUND);
+    try {
+      if (!req.user.userId) {
+        throw new HttpException(`Error: No user found`, HttpStatus.NOT_FOUND);
+      }
+      return await this.usersService.update(req.user.userId, updateUserDto);
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to update user`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
-    return this.usersService.update(req.user.userId, updateUserDto);
   }
 
   @Delete()
-  remove(@Request() req: JwtAuthenticatedRequest) {
-    if (!req.user.userId) {
-      throw new HttpException(`Error: No user found `, HttpStatus.NOT_FOUND);
+  async remove(@Request() req: JwtAuthenticatedRequest) {
+    try {
+      if (!req.user.userId) {
+        throw new HttpException(`Error: No user found`, HttpStatus.NOT_FOUND);
+      }
+      return await this.usersService.remove(req.user.userId);
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to delete user`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
-    return this.usersService.remove(req.user.userId);
   }
 
   @Get('api-keys')
   async getApiKeys(@Request() req: JwtAuthenticatedRequest) {
-    return this.apiKeyService.findKeyByOwner(req.user.userId);
+    try {
+      return await this.apiKeyService.findKeyByOwner(req.user.userId);
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to retrieve API keys`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
   }
 
   @Post('api-key')
   async createApiKey(@Request() req: JwtAuthenticatedRequest) {
-    const user = await this.usersService.findOne(req.user.userId);
-    if (!user) {
-      throw new HttpException(`Error: No user found `, HttpStatus.NOT_FOUND);
+    try {
+      const user = await this.usersService.findOne(req.user.userId);
+      if (!user) {
+        throw new HttpException(`Error: No user found`, HttpStatus.NOT_FOUND);
+      }
+      return await this.apiKeyService.createKey({
+        userId: user.id,
+        organizationId: user.organizationId,
+      });
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to create API key`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
-    return this.apiKeyService.createKey({
-      userId: user.id,
-      organizationId: user.organizationId,
-    });
   }
 
   @Delete('api-key/:id')
@@ -82,10 +132,24 @@ export class UsersController {
     @Param('id') id: string,
     @Request() req: JwtAuthenticatedRequest,
   ) {
-    const user = await this.usersService.findOne(req.user.userId);
-    if (!user) {
-      throw new HttpException(`Error: No user found `, HttpStatus.NOT_FOUND);
+    try {
+      const user = await this.usersService.findOne(req.user.userId);
+      if (!user) {
+        throw new HttpException(`Error: No user found`, HttpStatus.NOT_FOUND);
+      }
+      return await this.apiKeyService.deleteKey(
+        id,
+        user.id,
+        user.organizationId,
+      );
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Error: Failed to delete API key`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
-    return this.apiKeyService.deleteKey(id, user.id, user.organizationId);
   }
 }
