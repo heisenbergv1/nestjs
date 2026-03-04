@@ -6,7 +6,7 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
   private readonly logger = new Logger(AppController.name);
 
-  @Get('/health')
+  @Get('/status')
   getHealth(@Headers() headers?): string {
     this.logger.log(
       `Health check from host: ${headers?.host ?? 'null'}. Referrer: ${
